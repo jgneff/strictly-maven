@@ -112,14 +112,10 @@ parts:
       }
 
       # Sets Java networking properties when using a proxy server
-      proxies="-Daether.connector.http.useSystemProperties=true"
-      if [ -n "${http_proxy:-}" ]; then
-          getproxy "$http_proxy"
-          proxies="$proxies -Dhttp.proxyHost=$host -Dhttp.proxyPort=$port"
-      fi
+      proxies="-Dhttps.proxyActive=false"
       if [ -n "${https_proxy:-}" ]; then
           getproxy "$https_proxy"
-          proxies="$proxies -Dhttps.proxyHost=$host -Dhttps.proxyPort=$port"
+          proxies="-Dhttps.proxyActive=true -Dhttps.proxyHost=$host -Dhttps.proxyPort=$port"
       fi
 
       # Builds Maven
@@ -127,7 +123,8 @@ parts:
       "$MAVEN_HOME/bin/mvn" --batch-mode --strict-checksums \
           --define distributionTargetDir="$CRAFT_PART_INSTALL/maven" \
           --define maven.test.failure.ignore=true \
-          --quiet --show-version package
+          --quiet --settings "$CRAFT_PROJECT_DIR/conf/settings-build.xml" \
+          --show-version package
 
       # Patches the default location of the local repository
       cp "$CRAFT_PROJECT_DIR/conf/settings-global.xml" \
